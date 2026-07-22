@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미스터리 타임 — 발레리앙의 눈물</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ 화면 1: 타이틀 ============ -->
+<section id="screen-title" class="screen">
+  <div class="panel narrow">
+    <p class="eyebrow">MYSTERY TIME</p>
+    <h1>미스터리 타임</h1>
+    <p class="lead">사진 5장과 여섯 개의 키워드로 사건의 전말을 추리하는 게임</p>
+
+    <div class="rule-card">
+      <h2>게임 방법</h2>
+      <ul class="rule-list" id="intro-rule-list"></ul>
+    </div>
+
+    <button id="btn-to-rules" class="btn btn-primary btn-block">시작</button>
+  </div>
+</section>
+
+<!-- ============ 화면 2: 상세 룰 ============ -->
+<section id="screen-rules" class="screen hidden">
+  <div class="panel narrow">
+    <p class="eyebrow">RULES</p>
+    <h2>미스터리 타임 진행 규칙</h2>
+    <p class="rule-paragraph" id="detailed-rule-paragraph"></p>
+    <div class="rule-card subtle">
+      <h3>사진 열람 안내</h3>
+      <ul class="rule-list" id="photo-rule-list"></ul>
+    </div>
+    <button id="btn-start-game" class="btn btn-primary btn-block">게임 시작</button>
+  </div>
+</section>
+
+<!-- ============ 모달: 인트로 ============ -->
+<div id="modal-intro" class="modal-overlay hidden">
+  <div class="modal">
+    <p class="eyebrow">추수감사절</p>
+    <p class="rule-paragraph" id="intro-story"></p>
+    <ul class="rule-list" id="intro-roles"></ul>
+    <button id="btn-intro-start" class="btn btn-primary btn-block">게임 시작 (타이머 시작)</button>
+  </div>
+</div>
+
+<!-- ============ 화면 3: 게임 ============ -->
+<section id="screen-game" class="screen hidden">
+  <header class="game-header">
+    <div class="timer-wrap">
+      <span class="timer-label">경과 시간</span>
+      <span id="timer-display" class="timer-display">00:00</span>
+      <span id="timer-speed" class="timer-speed hidden">⏩ ×3</span>
+      <p id="game-intro-line" class="game-intro-line"></p>
+    </div>
+  </header>
+
+  <div class="action-bar">
+    <button id="btn-ask" class="btn btn-action">질문하기</button>
+    <button id="btn-keyword" class="btn btn-action">키워드 확인</button>
+    <button id="btn-accuse" class="btn btn-action btn-danger">정답 발의</button>
+  </div>
+
+  <div id="photo-grid" class="photo-grid"></div>
+
+  <div class="keyword-strip" id="keyword-strip"></div>
+</section>
+
+<!-- ============ 화면 4: 결과 ============ -->
+<section id="screen-end" class="screen hidden">
+  <div class="panel narrow center">
+    <p class="eyebrow">CASE CLOSED</p>
+    <h1>사건 해결!</h1>
+    <p class="lead">최종 기록</p>
+    <div id="final-time" class="final-time">00:00</div>
+    <p id="final-summary" class="final-summary"></p>
+    <button id="btn-restart" class="btn btn-primary btn-block">다시 플레이</button>
+  </div>
+</section>
+
+<!-- ============ 모달: 사진 크게보기 ============ -->
+<div id="modal-photo" class="modal-overlay hidden">
+  <div class="modal photo-modal">
+    <button class="modal-close" data-close>✕</button>
+    <div id="modal-photo-art" class="photo-art large"></div>
+  </div>
+</div>
+
+<!-- ============ 모달: 질문하기 ============ -->
+<div id="modal-ask" class="modal-overlay hidden">
+  <div class="modal">
+    <button class="modal-close" data-close>✕</button>
+    <h3>질문하기</h3>
+    <p class="modal-hint">질문 1건당 <b id="ask-penalty-text">+1분</b>이 가산됩니다. 게임마스터는 "네 / 아니오 / 그럴 수 있습니다 / 중요하지 않습니다" 중 하나로만 답합니다.</p>
+    <div class="ask-form">
+      <input id="ask-input" type="text" placeholder="예/아니오로 답할 수 있는 질문을 입력하세요" maxlength="120" />
+      <button id="ask-submit" class="btn btn-primary">질문 제출 (+1분)</button>
+    </div>
+    <div id="ask-log" class="ask-log"></div>
+  </div>
+</div>
+
+<!-- ============ 모달: 키워드 확인 ============ -->
+<div id="modal-keyword" class="modal-overlay hidden">
+  <div class="modal">
+    <button class="modal-close" data-close>✕</button>
+    <h3>키워드 확인</h3>
+    <p class="modal-hint">6개의 키워드 중 하나를 맞혀보세요. 틀리면 <b id="keyword-penalty-text">+3분</b>이 가산됩니다.</p>
+    <div class="keyword-grid" id="keyword-modal-grid"></div>
+    <div class="ask-form">
+      <input id="keyword-input" type="text" placeholder="키워드를 입력하세요" maxlength="30" />
+      <button id="keyword-submit" class="btn btn-primary">제출 (틀리면 +3분)</button>
+    </div>
+    <p id="keyword-feedback" class="feedback"></p>
+  </div>
+</div>
+
+<!-- ============ 모달: 정답 발의 ============ -->
+<div id="modal-accuse" class="modal-overlay hidden">
+  <div class="modal">
+    <button class="modal-close" data-close>✕</button>
+    <h3>정답 발의</h3>
+    <p class="modal-hint">사건의 전말을 한 편의 문장(또는 글)으로 서술하세요. 여섯 개의 키워드를 모두 포함하고 범인을 정확히 지목해야 정답으로 인정됩니다. 틀리면 <b id="accuse-penalty-text">+5분</b>이 가산됩니다.</p>
+    <div class="accuse-form">
+      <textarea id="accuse-text" rows="6" placeholder="예: 누가, 왜, 무엇으로, 어떤 결정적 반전을 통해 사건이 벌어졌는지 한 편의 글로 서술하세요."></textarea>
+      <button id="accuse-submit" class="btn btn-danger btn-block">정답 제출 (틀리면 +5분)</button>
+    </div>
+    <p id="accuse-feedback" class="feedback"></p>
+  </div>
+</div>
+
+<script src="case-content.js"></script>
+<script src="case-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
